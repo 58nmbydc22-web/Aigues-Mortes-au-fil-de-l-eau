@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Camargue Découverte — Croisières en péniche à Aigues-Mortes</title>
+<title>Croisière de Camargue — Réservations & Planning | Aigues-Mortes</title>
 <style>
 :root{
   --bg:#0f172a; --panel:#1e293b; --panel2:#273549; --border:#334155;
@@ -78,9 +78,9 @@ tr:hover td{background:rgba(255,255,255,.03)}
 
 <header>
   <span style="font-size:1.6rem">🛥️</span>
-  <h1>Camargue Découverte</h1>
-  <span class="badge">Croisières en péniche — Aigues-Mortes</span>
-  <span class="badge">Flotte de 5 péniches</span>
+  <h1>Croisière de Camargue</h1>
+  <span class="badge">Péniches Isles de Stel · Bateaux Constance & Iris — Aigues-Mortes</span>
+  <span class="badge">☎ 04 66 53 60 70</span>
   <span class="badge" id="dateToday"></span>
 </header>
 
@@ -94,7 +94,7 @@ tr:hover td{background:rgba(255,255,255,.03)}
 
   <section id="tab-planning">
     <div class="card">
-      <div style="font-size:.85rem;color:var(--muted);margin-bottom:12px">📍 Embarquement : <b style="color:var(--txt)">Port d'Aigues-Mortes — Quai du Roi Saint-Louis</b> · Flottille de 5 péniches · Découverte de la Petite Camargue</div>
+      <div style="font-size:.85rem;color:var(--muted);margin-bottom:12px">📍 Embarquement : <b style="color:var(--txt)">Port d'Aigues-Mortes, face à la Tour de Constance (Quai de Commerce)</b> · Présentation 20 min avant le départ · contact@croisiere-de-camargue.com</div>
       <div class="weekbar">
         <button class="ghost" onclick="shiftWeek(-1)">← Semaine précédente</button>
         <h3 id="weekLabel"></h3>
@@ -184,7 +184,7 @@ tr:hover td{background:rgba(255,255,255,.03)}
           <option value="annulee">Annulée</option>
         </select>
       </div>
-      <div class="full"><label>Notes (repas, manade, embarquement…)</label><textarea id="mNotes" rows="2" placeholder="Départ quai d'Aigues-Mortes, arrêt manade, menus…"></textarea></div>
+      <div class="full"><label>Notes (repas, manade, embarquement…)</label><textarea id="mNotes" rows="2" placeholder="Kir de bienvenue, menu, animation musicale, arrêt manade…"></textarea></div>
     </div>
     <div id="mConflict"></div>
     <div class="modal-actions">
@@ -200,18 +200,18 @@ tr:hover td{background:rgba(255,255,255,.03)}
 <script>
 const FLEET_COLORS=['#0ea5e9','#22c55e','#f59e0b','#a78bfa','#f472b6'];
 const DEFAULT_BARGES=[
-  {id:'b1',name:'Péniche 1 — Saint-Louis',capacity:80,basePrice:0},
-  {id:'b2',name:'Péniche 2 — Tour de Constance',capacity:60,basePrice:0},
-  {id:'b3',name:'Péniche 3 — Les Salins',capacity:100,basePrice:0},
-  {id:'b4',name:'Péniche 4 — La Manade',capacity:45,basePrice:0},
-  {id:'b5',name:'Péniche 5 — Petite Camargue',capacity:120,basePrice:0},
+  {id:'b1',name:'Péniche Isles de Stel I',capacity:140,basePrice:0},
+  {id:'b2',name:'Péniche Isles de Stel II',capacity:120,basePrice:0},
+  {id:'b3',name:'Bateau Constance',capacity:90,basePrice:0},
+  {id:'b4',name:'Bateau Iris',capacity:60,basePrice:0},
+  {id:'b5',name:'Navette Petite Camargue (Grau du Roi)',capacity:50,basePrice:0},
 ];
 const DEFAULT_FORMULAS=[
   {id:'f1',name:'Formule 1 — Promenade 1h30',duration:1.5,price:16,color:'#0ea5e9'},
-  {id:'f2',name:'Formule 2 — Promenade 2h30 arrêt manade',duration:2.5,price:26,color:'#22c55e'},
-  {id:'f3',name:'Formule 3 — Croisière repas',duration:3,price:55,color:'#f59e0b'},
-  {id:'f4',name:'Formule 4 — Croisière & repas aux mas, manade dégustation',duration:4.5,price:75,color:'#a78bfa'},
-  {id:'f5',name:'Formule 5 — Promenade Petite Camargue (navette) Grau du Roi',duration:1,price:10,color:'#f472b6'},
+  {id:'f2',name:'Formule 2 — Promenade 2h30, arrêt manade',duration:2.5,price:20,color:'#22c55e'},
+  {id:'f3',name:'Formule 3 — Croisière repas au fil de l\u2019eau (10h30–14h30)',duration:4,price:47,color:'#f59e0b'},
+  {id:'f4',name:'Formule 4 — Croisière & repas aux mas, manade dégustation (10h30–16h)',duration:5.5,price:49,color:'#a78bfa'},
+  {id:'f5',name:'Formule 5 — Navette Petite Camargue, Grau du Roi',duration:1,price:10,color:'#f472b6'},
 ];
 
 let db=load();
