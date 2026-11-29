@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Camargue Découverte — Croisières en péniche à Aigues-Mortes</title>
+<style>
+:root{
+  --bg:#0f172a; --panel:#1e293b; --panel2:#273549; --border:#334155;
+  --txt:#e2e8f0; --muted:#94a3b8; --accent:#0ea5e9; --accent2:#22c55e;
+  --warn:#f59e0b; --danger:#ef4444;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--txt);min-height:100vh}
+header{background:linear-gradient(90deg,#0c4a6e,#0ea5e9);padding:14px 24px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header h1{font-size:1.3rem;font-weight:600}
+header .badge{background:rgba(255,255,255,.18);padding:4px 12px;border-radius:99px;font-size:.8rem}
+main{padding:18px 22px;max-width:1400px;margin:0 auto}
+nav.tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+nav.tabs button{background:var(--panel);border:1px solid var(--border);color:var(--muted);padding:9px 18px;border-radius:8px;cursor:pointer;font-size:.92rem}
+nav.tabs button.active{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:16px}
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+button.primary{background:var(--accent);color:#fff;border:none;padding:9px 18px;border-radius:8px;cursor:pointer;font-weight:600}
+button.primary:hover{filter:brightness(1.1)}
+button.ghost{background:transparent;border:1px solid var(--border);color:var(--txt);padding:8px 14px;border-radius:8px;cursor:pointer}
+button.ghost:hover{background:var(--panel2)}
+button.danger{background:transparent;border:1px solid var(--danger);color:var(--danger);padding:6px 12px;border-radius:8px;cursor:pointer}
+input,select,textarea{background:#0f172a;border:1px solid var(--border);color:var(--txt);padding:8px 10px;border-radius:8px;font-size:.9rem}
+input:focus,select:focus{outline:2px solid var(--accent)}
+label{display:block;font-size:.8rem;color:var(--muted);margin-bottom:4px}
+.weekbar{display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.weekbar h3{font-size:1.05rem}
+.grid{display:grid;border:1px solid var(--border);border-radius:10px;overflow:auto;max-height:65vh;background:var(--panel)}
+.grid .cell{border-right:1px solid var(--border);border-bottom:1px solid var(--border);padding:6px;min-height:64px}
+.grid .hd{background:#0c4a6e;font-weight:600;font-size:.8rem;text-align:center;padding:8px 4px;position:sticky;top:0}
+.grid .rowhd{background:var(--panel2);font-weight:600;font-size:.82rem;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px}
+.grid .rowhd small{color:var(--muted);font-weight:400}
+.bk{border-radius:7px;padding:4px 6px;font-size:.72rem;line-height:1.25;cursor:pointer;border-left:4px solid;overflow:hidden}
+.bk:hover{filter:brightness(1.2)}
+.bk .t{font-weight:700}
+.bk.option{opacity:.65;border-style:dashed}
+.bk.cancelled{opacity:.35;text-decoration:line-through}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:.78rem;color:var(--muted)}
+.legend span{display:flex;align-items:center;gap:5px}
+.dot{width:12px;height:12px;border-radius:3px;display:inline-block}
+table{width:100%;border-collapse:collapse;font-size:.86rem}
+th{background:var(--panel2);padding:9px;text-align:left;font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+td{padding:9px 10px;border-top:1px solid var(--border);vertical-align:middle}
+tr:hover td{background:rgba(255,255,255,.03)}
+.tag{padding:3px 10px;border-radius:99px;font-size:.72rem;font-weight:600}
+.tag.confirmee{background:rgba(34,197,94,.15);color:var(--accent2)}
+.tag.option{background:rgba(245,158,11,.15);color:var(--warn)}
+.tag.annulee{background:rgba(239,68,68,.15);color:var(--danger)}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-start;justify-content:center;z-index:50;padding:30px 16px;overflow:auto}
+.modal-bg.open{display:flex}
+.modal{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:22px;width:100%;max-width:520px}
+.modal h2{font-size:1.1rem;margin-bottom:16px}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.frow .full{grid-column:1/-1}
+.modal input,.modal select,.modal textarea{width:100%}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:16px}
+.err{background:rgba(239,68,68,.15);border:1px solid var(--danger);color:#fca5a5;padding:9px 12px;border-radius:8px;font-size:.85rem;margin-bottom:12px;display:none}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+.stat{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:16px}
+.stat .v{font-size:1.7rem;font-weight:700;color:var(--accent)}
+.stat .l{font-size:.8rem;color:var(--muted);margin-top:3px}
+.conflict{background:rgba(245,158,11,.1);border:1px solid var(--warn);color:#fcd34d;padding:10px 12px;border-radius:8px;font-size:.85rem;margin-top:8px}
+.cfg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.cfg-item{background:var(--panel2);border-radius:10px;padding:12px}
+.cfg-item input{width:100%;margin-top:4px}
+.toast{position:fixed;bottom:22px;right:22px;background:var(--accent2);color:#052e16;padding:12px 20px;border-radius:10px;font-weight:600;display:none;z-index:99}
+.empty{text-align:center;color:var(--muted);padding:30px;font-size:.9rem}
+@media(max-width:720px){.frow{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header>
+  <span style="font-size:1.6rem">🛥️</span>
+  <h1>Camargue Découverte</h1>
+  <span class="badge">Croisières en péniche — Aigues-Mortes</span>
+  <span class="badge">Flotte de 5 péniches</span>
+  <span class="badge" id="dateToday"></span>
+</header>
+
+<main>
+  <nav class="tabs">
+    <button class="active" data-tab="planning">🗓️ Planning</button>
+    <button data-tab="reservations">📋 Réservations</button>
+    <button data-tab="stats">📊 Statistiques</button>
+    <button data-tab="config">⚙️ Flotte & Formules</button>
+  </nav>
+
+  <section id="tab-planning">
+    <div class="card">
+      <div style="font-size:.85rem;color:var(--muted);margin-bottom:12px">📍 Embarquement : <b style="color:var(--txt)">Port d'Aigues-Mortes — Quai du Roi Saint-Louis</b> · Flottille de 5 péniches · Découverte de la Petite Camargue</div>
+      <div class="weekbar">
+        <button class="ghost" onclick="shiftWeek(-1)">← Semaine précédente</button>
+        <h3 id="weekLabel"></h3>
+        <button class="ghost" onclick="shiftWeek(1)">Semaine suivante →</button>
+        <button class="ghost" onclick="goToday()">Aujourd'hui</button>
+        <span style="flex:1"></span>
+        <button class="primary" onclick="openNew()">＋ Nouvelle réservation</button>
+      </div>
+      <div class="grid" id="planningGrid"></div>
+      <div class="legend" id="legend"></div>
+    </div>
+  </section>
+
+  <section id="tab-reservations" style="display:none">
+    <div class="card">
+      <div class="toolbar">
+        <input type="date" id="fDate" onchange="renderList()">
+        <select id="fBarge" onchange="renderList()"></select>
+        <select id="fStatus" onchange="renderList()">
+          <option value="">Tous les statuts</option>
+          <option value="confirmee">Confirmée</option>
+          <option value="option">Option</option>
+          <option value="annulee">Annulée</option>
+        </select>
+        <input type="text" id="fSearch" placeholder="🔍 Client…" oninput="renderList()">
+        <span style="flex:1"></span>
+        <button class="ghost" onclick="exportCSV()">⬇ Export CSV</button>
+        <button class="primary" onclick="openNew()">＋ Nouvelle</button>
+      </div>
+      <div style="overflow:auto">
+        <table id="listTable">
+          <thead><tr>
+            <th>Date</th><th>Heure</th><th>Péniche</th><th>Formule</th>
+            <th>Client</th><th>Tél.</th><th>Pax</th><th>Prix</th><th>Statut</th><th></th>
+          </tr></thead>
+          <tbody id="listBody"></tbody>
+        </table>
+      </div>
+      <div class="empty" id="listEmpty" style="display:none">Aucune réservation pour ces critères.</div>
+    </div>
+  </section>
+
+  <section id="tab-stats" style="display:none">
+    <div class="stats" id="statsBox"></div>
+    <div class="card" style="margin-top:16px">
+      <h3 style="margin-bottom:12px">Répartition par formule</h3>
+      <table><thead><tr><th>Formule</th><th>Réservations</th><th>Passagers</th><th>Chiffre d'affaires</th></tr></thead>
+      <tbody id="statsByFormula"></tbody></table>
+    </div>
+  </section>
+
+  <section id="tab-config" style="display:none">
+    <div class="card">
+      <h3 style="margin-bottom:12px">⚓ Flotte (capacités & tarifs indicatifs)</h3>
+      <div class="cfg-grid" id="bargesCfg"></div>
+    </div>
+    <div class="card">
+      <h3 style="margin-bottom:12px">🎫 Formules de croisière</h3>
+      <div class="cfg-grid" id="formulasCfg"></div>
+      <div class="conflict" style="margin-top:14px">💡 Les durées et prix sont modifiables. Enregistrer après modification.</div>
+      <div style="margin-top:14px;text-align:right"><button class="primary" onclick="saveConfig()">💾 Enregistrer la configuration</button></div>
+    </div>
+    <div class="card">
+      <h3 style="margin-bottom:12px">🗑️ Zone de danger</h3>
+      <button class="danger" onclick="resetAll()">Réinitialiser toutes les données (démo)</button>
+    </div>
+  </section>
+</main>
+
+<div class="modal-bg" id="modalBg">
+  <div class="modal">
+    <h2 id="modalTitle">Nouvelle réservation</h2>
+    <div class="err" id="modalErr"></div>
+    <div class="frow">
+      <div><label>Date *</label><input type="date" id="mDate"></div>
+      <div><label>Heure de départ *</label><input type="time" id="mTime" step="900"></div>
+      <div><label>Péniche *</label><select id="mBarge"></select></div>
+      <div><label>Formule *</label><select id="mFormula" onchange="onFormulaChange()"></select></div>
+      <div><label>Client *</label><input type="text" id="mClient" placeholder="Nom du client"></div>
+      <div><label>Téléphone</label><input type="tel" id="mPhone" placeholder="06 …"></div>
+      <div><label>Passagers</label><input type="number" id="mPax" min="1"></div>
+      <div><label>Prix (€)</label><input type="number" id="mPrice" min="0" step="0.01"></div>
+      <div class="full"><label>Statut</label>
+        <select id="mStatus">
+          <option value="confirmee">Confirmée</option>
+          <option value="option">Option</option>
+          <option value="annulee">Annulée</option>
+        </select>
+      </div>
+      <div class="full"><label>Notes (repas, manade, embarquement…)</label><textarea id="mNotes" rows="2" placeholder="Départ quai d'Aigues-Mortes, arrêt manade, menus…"></textarea></div>
+    </div>
+    <div id="mConflict"></div>
+    <div class="modal-actions">
+      <button class="danger" id="btnDelete" onclick="deleteBooking()" style="margin-right:auto;display:none">🗑 Supprimer</button>
+      <button class="ghost" onclick="closeModal()">Annuler</button>
+      <button class="primary" onclick="saveBooking()">💾 Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const FLEET_COLORS=['#0ea5e9','#22c55e','#f59e0b','#a78bfa','#f472b6'];
+const DEFAULT_BARGES=[
+  {id:'b1',name:'Péniche 1 — Saint-Louis',capacity:80,basePrice:0},
+  {id:'b2',name:'Péniche 2 — Tour de Constance',capacity:60,basePrice:0},
+  {id:'b3',name:'Péniche 3 — Les Salins',capacity:100,basePrice:0},
+  {id:'b4',name:'Péniche 4 — La Manade',capacity:45,basePrice:0},
+  {id:'b5',name:'Péniche 5 — Petite Camargue',capacity:120,basePrice:0},
+];
+const DEFAULT_FORMULAS=[
+  {id:'f1',name:'Formule 1 — Promenade 1h30',duration:1.5,price:16,color:'#0ea5e9'},
+  {id:'f2',name:'Formule 2 — Promenade 2h30 arrêt manade',duration:2.5,price:26,color:'#22c55e'},
+  {id:'f3',name:'Formule 3 — Croisière repas',duration:3,price:55,color:'#f59e0b'},
+  {id:'f4',name:'Formule 4 — Croisière & repas aux mas, manade dégustation',duration:4.5,price:75,color:'#a78bfa'},
+  {id:'f5',name:'Formule 5 — Promenade Petite Camargue (navette) Grau du Roi',duration:1,price:10,color:'#f472b6'},
+];
+
+let db=load();
+let currentMonday=mondayOf(new Date());
+let editingId=null;
+
+function load(){
+  try{
+    const raw=localStorage.getItem('camargue_peniches_db');
+    if(raw){const d=JSON.parse(raw);return{barges:d.barges||DEFAULT_BARGES,formulas:d.formulas||DEFAULT_FORMULAS,bookings:d.bookings||[]};}
+  }catch(e){}
+  return{barges:JSON.parse(JSON.stringify(DEFAULT_BARGES)),formulas:JSON.parse(JSON.stringify(DEFAULT_FORMULAS)),bookings:[]};
+}
+function save(){localStorage.setItem('camargue_peniches_db',JSON.stringify(db));}
+
+function mondayOf(d){const x=new Date(d);const day=(x.getDay()+6)%7;x.setDate(x.getDate()-day);x.setHours(0,0,0,0);return x;}
+function fmtISO(d){return d.toISOString().slice(0,10);}
+function addDays(d,n){const x=new Date(d);x.setDate(x.getDate()+n);return x;}
+function parseDT(iso,time){return new Date(iso+'T'+(time||'00:00'));}
+function endTime(b){const s=parseDT(b.date,b.time);return new Date(s.getTime()+b.duration*3600000);}
+function fmtHM(d){return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
+function fmtDateFR(iso){return new Date(iso+'T12:00').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'});}
+function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function euro(n){return (n||0).toLocaleString('fr-FR')+' €';}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.style.display='block';setTimeout(()=>t.style.display='none',2500);}
+
+function barge(id){return db.barges.find(b=>b.id===id)||{name:'?',capacity:0};}
+function formula(id){return db.formulas.find(f=>f.id===id)||{name:'?',duration:1,price:0,color:'#888'};}
+function fColor(id){const f=formula(id);const i=db.formulas.indexOf(f);return f.color||FLEET_COLORS[i%5];}
+
+function overlaps(a,b){
+  const s1=parseDT(a.date,a.time),e1=endTime(a);
+  const s2=parseDT(b.date,b.time),e2=new Date(s2.getTime()+ (b.duration||1)*3600000);
+  return s1<e2&&s2<e1;
+}
+function conflictsFor(b,excludeId){
+  return db.bookings.filter(x=>x.id!==excludeId&&x.barge===b.barge&&x.date===b.date&&x.status!=='annulee'&&overlaps(b,x));
+}
+
+function shiftWeek(n){currentMonday=addDays(currentMonday,n*7);renderPlanning();}
+function goToday(){currentMonday=mondayOf(new Date());switchTab('planning');renderPlanning();}
+
+function renderPlanning(){
+  const days=[...Array(7)].map((_,i)=>addDays(currentMonday,i));
+  const today=fmtISO(new Date());
+  document.getElementById('weekLabel').textContent=
+    'Semaine du '+days[0].toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
+  let h='<div class="grid" style="grid-template-columns:170px repeat(7,minmax(120px,1fr))">';
+  h+='<div class="cell hd" style="min-height:38px">Péniche</div>';
+  days.forEach(d=>{
+    const iso=fmtISO(d);
+    h+='<div class="cell hd" style="min-height:38px;'+(iso===today?'color:#7dd3fc':'')+'">'+
+      d.toLocaleDateString('fr-FR',{weekday:'long'})+'<br><span style="font-weight:400;font-size:.72rem">'+d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+'</span></div>';
+  });
+  db.barges.forEach(b=>{
+    h+='<div class="cell rowhd"><span>'+esc(b.name.split('—')[0].trim())+'</span><small>'+b.capacity+' pl.</small></div>';
+    days.forEach(d=>{
+      const iso=fmtISO(d);
+      const list=db.bookings.filter(x=>x.barge===b.id&&x.date===iso).sort((a,b)=>a.time.localeCompare(b.time));
+      h+='<div class="cell">';
+      list.forEach(x=>{
+        const f=formula(x.formula);
+        h+='<div class="bk '+(x.status==='option'?'option':x.status==='annulee'?'cancelled':'')+'" style="border-color:'+fColor(x.formula)+';background:'+fColor(x.formula)+'22" onclick="openEdit(\''+x.id+'\')">'+
+           '<div class="t">'+x.time+' – '+fmtHM(endTime(x))+'</div>'+
+           '<div>'+esc(f.name.replace(/^Formule \d+ — /,''))+'</div>'+
+           '<div style="color:var(--muted)">'+esc(x.client)+(x.pax?' · '+x.pax+' pax':'')+'</div></div>';
+      });
+      h+='</div>';
+    });
+  });
+  h+='</div>';
+  document.getElementById('planningGrid').innerHTML=h;
+
+  document.getElementById('legend').innerHTML=db.formulas.map(f=>
+    '<span><i class="dot" style="background:'+fColor(f.id)+'"></i>'+esc(f.name)+'</span>').join('')+
+    '<span><i class="dot" style="background:transparent;border:1px dashed var(--warn)"></i>Option</span>';
+}
+
+function renderList(){
+  const fd=document.getElementById('fDate').value,fb=document.getElementById('fBarge').value,
+        fs=document.getElementById('fStatus').value,q=document.getElementById('fSearch').value.toLowerCase();
+  const rows=db.bookings
+    .filter(x=>(!fd||x.date===fd)&&(!fb||x.barge===fb)&&(!fs||x.status===fs)&&(!q||(x.client||'').toLowerCase().includes(q)))
+    .sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+  document.getElementById('listEmpty').style.display=rows.length?'none':'block';
+  document.getElementById('listTable').style.display=rows.length?'table':'none';
+  document.getElementById('listBody').innerHTML=rows.map(x=>{
+    const b=barge(x.barge),f=formula(x.formula);
+    return '<tr><td>'+fmtDateFR(x.date)+'</td><td>'+x.time+' – '+fmtHM(endTime(x))+'</td>'+
+      '<td>'+esc(b.name)+'</td><td style="max-width:230px">'+esc(f.name)+'</td>'+
+      '<td><b>'+esc(x.client)+'</b>'+(x.notes?'<br><small style="color:var(--muted)">'+esc(x.notes)+'</small>':'')+'</td>'+
+      '<td>'+esc(x.phone||'—')+'</td><td>'+(x.pax||'—')+'</td><td>'+euro(x.price)+'</td>'+
+      '<td><span class="tag '+x.status+'">'+x.status+'</span></td>'+
+      '<td><button class="ghost" onclick="openEdit(\''+x.id+'\')">✏️</button></td></tr>';
+  }).join('');
+}
+
+function renderStats(){
+  const act=db.bookings.filter(x=>x.status==='confirmee');
+  const pax=act.reduce((s,x)=>s+(+x.pax||0),0);
+  const ca=act.reduce((s,x)=>s+(+x.price||0),0);
+  const opt=db.bookings.filter(x=>x.status==='option').length;
+  const monthly={};
+  act.forEach(x=>{const m=x.date.slice(0,7);monthly[m]=(monthly[m]||0)+ (+x.price||0);});
+  const months=Object.keys(monthly).sort().slice(-6);
+  document.getElementById('statsBox').innerHTML=
+    stat(act.length,'Réservations confirmées')+stat(opt,'Options en attente')+
+    stat(pax,'Passagers (confirmés)')+stat(euro(ca),'Chiffre d\u2019affaires confirmé')+
+    (months.length?stat(euro(monthly[months[months.length-1]]),'CA du dernier mois actif'):'');
+  document.getElementById('statsByFormula').innerHTML=db.formulas.map(f=>{
+    const l=act.filter(x=>x.formula===f.id);
+    return '<tr><td><i class="dot" style="background:'+fColor(f.id)+';margin-right:6px"></i>'+esc(f.name)+'</td>'+
+      '<td>'+l.length+'</td><td>'+l.reduce((s,x)=>s+(+x.pax||0),0)+'</td>'+
+      '<td>'+euro(l.reduce((s,x)=>s+(+x.price||0),0))+'</td></tr>';
+  }).join('');
+}
+function stat(v,l){return '<div class="stat"><div class="v">'+v+'</div><div class="l">'+l+'</div></div>';}
+
+function renderConfig(){
+  document.getElementById('bargesCfg').innerHTML=db.barges.map((b,i)=>
+    '<div class="cfg-item"><label>Nom péniche '+(i+1)+'</label><input data-bi="'+i+'" data-f="name" value="'+esc(b.name)+'">'+
+    '<label style="margin-top:8px">Capacité (passagers)</label><input type="number" data-bi="'+i+'" data-f="capacity" value="'+b.capacity+'"></div>').join('');
+  document.getElementById('formulasCfg').innerHTML=db.formulas.map((f,i)=>
+    '<div class="cfg-item"><label>Intitulé formule '+(i+1)+'</label><input data-fi="'+i+'" data-f="name" value="'+esc(f.name)+'">'+
+    '<label style="margin-top:8px">Durée (heures)</label><input type="number" step="0.5" min="0.5" data-fi="'+i+'" data-f="duration" value="'+f.duration+'">'+
+    '<label style="margin-top:8px">Prix par défaut (€)</label><input type="number" step="0.01" min="0" data-fi="'+i+'" data-f="price" value="'+f.price+'"></div>').join('');
+}
+function saveConfig(){
+  document.querySelectorAll('#bargesCfg input').forEach(el=>{
+    const b=db.barges[+el.dataset.bi];
+    b[el.dataset.f]=el.dataset.f==='capacity'?Math.max(0,+el.value||0):el.value;
+  });
+  document.querySelectorAll('#formulasCfg input').forEach(el=>{
+    const f=db.formulas[+el.dataset.fi];
+    f[el.dataset.f]=el.dataset.f==='duration'?Math.max(.5,+el.value||1):el.dataset.f==='price'?Math.max(0,+el.value||0):el.value;
+  });
+  save();refreshAll();toast('Configuration enregistrée ✔');
+}
+function resetAll(){if(confirm('Effacer toutes les réservations et revenir à la configuration par défaut ?')){localStorage.removeItem('camargue_peniches_db');db=load();refreshAll();toast('Données réinitialisées');}}
+
+function exportCSV(){
+  const head='Date;Heure;Fin;Peniche;Formule;Client;Telephone;Passagers;Prix;Statut;Notes';
+  const lines=db.bookings.slice().sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))
+    .map(x=>[x.date,x.time,fmtHM(endTime(x)),barge(x.barge).name,formula(x.formula).name,x.client,x.phone,x.pax,x.price,x.status,(x.notes||'').replace(/[\r\n;]/g,' ')].join(';'));
+  const blob=new Blob(['\uFEFF'+head+'\n'+lines.join('\n')],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='reservations_peniches_aigues-mortes.csv';a.click();
+}
+
+function fillSelects(){
+  const fb=document.getElementById('fBarge');
+  fb.innerHTML='<option value="">Toutes les péniches</option>'+db.barges.map(b=>'<option value="'+b.id+'">'+esc(b.name)+'</option>').join('');
+  document.getElementById('mBarge').innerHTML=db.barges.map(b=>'<option value="'+b.id+'">'+esc(b.name)+' ('+b.capacity+' pl.)</option>').join('');
+  document.getElementById('mFormula').innerHTML=db.formulas.map(f=>'<option value="'+f.id+'">'+esc(f.name)+'</option>').join('');
+}
+
+function openNew(){
+  editingId=null;
+  document.getElementById('modalTitle').textContent='Nouvelle réservation';
+  document.getElementById('btnDelete').style.display='none';
+  const d=new Date();
+  document.getElementById('mDate').value=fmtISO(d);
+  document.getElementById('mTime').value='10:00';
+  document.getElementById('mClient').value='';document.getElementById('mPhone').value='';
+  document.getElementById('mNotes').value='';document.getElementById('mStatus').value='confirmee';
+  document.getElementById('mPax').value='';
+  fillSelects();onFormulaChange();
+  document.getElementById('modalErr').style.display='none';
+  document.getElementById('mConflict').innerHTML='';
+  document.getElementById('modalBg').classList.add('open');
+}
+function openEdit(id){
+  const x=db.bookings.find(b=>b.id===id);if(!x)return;
+  editingId=id;
+  document.getElementById('modalTitle').textContent='Modifier la réservation';
+  document.getElementById('btnDelete').style.display='inline-block';
+  fillSelects();
+  document.getElementById('mDate').value=x.date;
+  document.getElementById('mTime').value=x.time;
+  document.getElementById('mBarge').value=x.barge;
+  document.getElementById('mFormula').value=x.formula;
+  document.getElementById('mClient').value=x.client;
+  document.getElementById('mPhone').value=x.phone||'';
+  document.getElementById('mPax').value=x.pax||'';
+  document.getElementById('mPrice').value=x.price||'';
+  document.getElementById('mStatus').value=x.status;
+  document.getElementById('mNotes').value=x.notes||'';
+  document.getElementById('modalErr').style.display='none';
+  checkConflictLive();
+  document.getElementById('modalBg').classList.add('open');
+}
+function closeModal(){document.getElementById('modalBg').classList.remove('open');}
+function onFormulaChange(){
+  const f=formula(document.getElementById('mFormula').value);
+  if(document.getElementById('mPrice').value===''||!editingId)document.getElementById('mPrice').value=f.price;
+  checkConflictLive();
+}
+function checkConflictLive(){
+  const b=collectForm();if(!b)return;
+  const cs=conflictsFor(b,editingId);
+  document.getElementById('mConflict').innerHTML=cs.length?
+    '<div class="conflict">⚠️ Conflit : cette péniche est déjà occupée — '+
+    cs.map(c=>c.time+'–'+fmtHM(endTime(c))+' ('+esc(c.client)+')').join(', ')+'</div>':'';
+}
+function collectForm(){
+  const date=document.getElementById('mDate').value,time=document.getElementById('mTime').value;
+  const client=document.getElementById('mClient').value.trim();
+  if(!date||!time||!client){showErr('Date, heure et nom du client sont obligatoires.');return null;}
+  const f=formula(document.getElementById('mFormula').value);
+  return{id:editingId||('r'+Date.now()),date,time,barge:document.getElementById('mBarge').value,
+    formula:f.id,duration:+f.duration,client,phone:document.getElementById('mPhone').value.trim(),
+    pax:+document.getElementById('mPax').value||0,price:+document.getElementById('mPrice').value||0,
+    status:document.getElementById('mStatus').value,notes:document.getElementById('mNotes').value.trim()};
+}
+function showErr(m){const e=document.getElementById('modalErr');e.textContent=m;e.style.display='block';}
+function saveBooking(){
+  const b=collectForm();if(!b)return;
+  const cs=conflictsFor(b,editingId);
+  if(cs.length&&b.status!=='annulee'){
+    if(!confirm('⚠️ Chevauchement détecté sur cette péniche ('+cs.map(c=>esc(c.client)+' '+c.time).join(', ')+').\nEnregistrer quand même ?'))return;
+  }
+  const cap=barge(b.barge).capacity;
+  if(b.pax>cap&&b.status!=='annulee'){
+    if(!confirm('⚠️ '+b.pax+' passagers dépasse la capacité de la péniche ('+cap+').\nEnregistrer quand même ?'))return;
+  }
+  if(editingId){db.bookings=db.bookings.map(x=>x.id===editingId?b:x);toast('Réservation modifiée ✔');}
+  else{db.bookings.push(b);toast('Réservation enregistrée ✔');}
+  save();closeModal();refreshAll();
+}
+function deleteBooking(){
+  if(!editingId)return;
+  if(confirm('Supprimer définitivement cette réservation ?')){
+    db.bookings=db.bookings.filter(x=>x.id!==editingId);save();closeModal();refreshAll();toast('Réservation supprimée');
+  }
+}
+
+function switchTab(name){
+  document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));
+  ['planning','reservations','stats','config'].forEach(t=>document.getElementById('tab-'+t).style.display=t===name?'block':'none');
+  if(name==='stats')renderStats();
+  if(name==='config')renderConfig();
+  if(name==='reservations')renderList();
+  if(name==='planning')renderPlanning();
+}
+function refreshAll(){fillSelects();renderPlanning();renderList();renderStats();renderConfig();}
+
+document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
+document.getElementById('modalBg').addEventListener('click',e=>{if(e.target.id==='modalBg')closeModal();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+['mBarge','mFormula','mDate','mTime'].forEach(id=>document.getElementById(id).addEventListener('change',checkConflictLive));
+
+document.getElementById('dateToday').textContent=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+refreshAll();
+</script>
+</body>
+</html>
